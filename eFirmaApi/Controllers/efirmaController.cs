@@ -17,11 +17,12 @@ namespace eFirmaApi.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class efirmaController : ControllerBase
+    public class efirmaController : BaseController
     {
         private readonly DBContextNotificacionAPI _DBContextNotificacionAPI;
         private readonly IhttpClientService _httpclient;
-        public efirmaController(DBContextNotificacionAPI dbContextNotificacionAPI, IhttpClientService httpclient) 
+        public efirmaController(DBContextNotificacionAPI dbContextNotificacionAPI, IhttpClientService httpclient, IHttpContextAccessor httpContextAccessor) 
+        :base(dbContextNotificacionAPI, httpContextAccessor)
         {
             _DBContextNotificacionAPI = dbContextNotificacionAPI;
             _httpclient = httpclient;
@@ -564,8 +565,11 @@ namespace eFirmaApi.Controllers
             catch (Exception ex)
             {
                 response.errors = new List<string>();
-                response.errors.Add(ex.Message);
-                response.message = "Surgió un error al validar la firma";
+                string inner = "";
+                if(ex.InnerException != null)
+                    inner = ex.InnerException.Message;
+                response.errors.Add(ex.Message + " => " + inner);
+                response.message = "No se pudo validar la firma, probablemente la contraseña no corresponde con la firma";
             }
 
 
@@ -633,6 +637,17 @@ namespace eFirmaApi.Controllers
 
                 //buscamos el registro del usuario
                 var usrFirma = _DBContextNotificacionAPI.FIRMA_PFX.Find(request.idUsuario);
+                
+                // Dividir por coma
+                var parts = cer.Subject.Split(',');
+
+                // Buscar la parte que empieza con "CN="
+                var cnPart = parts.FirstOrDefault(p => p.Trim().StartsWith("CN="));
+
+                // Obtener el valor
+                string Nombre = this.usrLogIn.UserName;
+                //string Nombre = cnPart.Split('=')[1].Trim();
+
 
                 if (usrFirma == null)//no existe
                 {
@@ -642,6 +657,7 @@ namespace eFirmaApi.Controllers
                     usrFirma.idUsuario = request.idUsuario;
                     usrFirma.pfxVigencia = cer.NotAfter;
                     usrFirma.FechaAlta = DateTime.Now;
+                    usrFirma.Nombre = Nombre;
 
                     _DBContextNotificacionAPI.FIRMA_PFX.Add(usrFirma);
                 }
@@ -652,6 +668,7 @@ namespace eFirmaApi.Controllers
                     usrFirma.pfxFileName = request.pfxFileContent.FileName;
                     usrFirma.pfxVigencia = cer.NotAfter;
                     usrFirma.FechaAlta = DateTime.Now;
+                    usrFirma.Nombre = Nombre;
 
                 }
 

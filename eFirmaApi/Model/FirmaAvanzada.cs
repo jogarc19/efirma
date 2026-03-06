@@ -1,4 +1,5 @@
 ﻿using eFirmaApi.Common;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
@@ -65,16 +66,23 @@ namespace eFirmaApi.Model
                 /*var cert = new X509Certificate2(content, password,
                     X509KeyStorageFlags.DefaultKeySet |
                     X509KeyStorageFlags.Exportable);*/
-                
+
                 var cert = new X509Certificate2(contentPfx, password,
+                    X509KeyStorageFlags.MachineKeySet |
+                    X509KeyStorageFlags.Exportable);
+
+                /*var cert = new X509Certificate2(contentPfx, password,
                     X509KeyStorageFlags.EphemeralKeySet); // en produccion no es recomendable DefaultKeySet y si no se requiere persistencia tampoco se requiere el Exportable
-                
+                */
                 //return cert.HasPrivateKey;
                 return cert;
             }
-            catch(Exception ex)
+            catch(CryptographicException ex)
             {
-                throw new Exception(ex.Message);
+                string inner = "";
+                if(ex.InnerException!=null)
+                    inner = ex.InnerException.Message;
+                throw new Exception(ex.Message + "=>"+inner);
                 //return null;
             }
 

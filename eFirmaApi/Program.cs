@@ -33,7 +33,7 @@ builder.Services.AddCors(options =>
 
 
 var myCONN = builder.Configuration.GetConnectionString("SQlConnection").ToString();
-
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContextPool<DBContextNotificacionAPI>(options => options.UseSqlServer(myCONN, providerOptions => providerOptions.EnableRetryOnFailure()));
 builder.Services.AddScoped<IhttpClientService, httpClientService>();
 
