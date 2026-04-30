@@ -687,6 +687,40 @@ namespace eFirmaApi.Controllers
 
             return Ok(response);
         }
+        /// <summary>
+        /// endpoint que obtiene los datos de la firma firel
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost("datosFirma")]
+        public async Task<IActionResult> DatosFirma()
+        {
+            GenericResponse<DatosFirmaResponse> response = new GenericResponse<DatosFirmaResponse>();
+            try
+            {
+                var firma = _DBContextNotificacionAPI.FIRMA_PFX.Find(this.usrLogIn.idGeneral);
+                if(firma==null)
+                {
+                    response.message = "El usuario no cuenta con una firma registrada";
+                    response.success = false;
+                    return Ok(response);
+                }
+                response.success = true;
+                response.data = new DatosFirmaResponse
+                {
+                    Nombre = firma.Nombre,
+                    pfxFileName = firma.pfxFileName,
+                    pfxVigencia = firma.pfxVigencia,
+                    FechaAlta = firma.FechaAlta
+                };
+            }
+            catch(Exception ex)
+            {
+                response.errors = new List<string>() { ex.Message};
+
+            }
+            return Ok(response);
+        }
         private List<FIRMA_PFX> obtienePfxs(int[] usuarios, string[] password)
         {
             List<FIRMA_PFX> pfxs = new List<FIRMA_PFX>();

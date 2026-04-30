@@ -21,11 +21,15 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+// Leer lista de orígenes desde appsettings.json
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>();
+
+
 builder.Services.AddCors(options =>
         options.AddPolicy("PolicyPJEO", policy =>
         {
             policy
-            .AllowAnyOrigin()
+            .WithOrigins(allowedOrigins)
             .AllowAnyMethod()
             .AllowAnyHeader();
 
@@ -37,27 +41,39 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContextPool<DBContextNotificacionAPI>(options => options.UseSqlServer(myCONN, providerOptions => providerOptions.EnableRetryOnFailure()));
 builder.Services.AddScoped<IhttpClientService, httpClientService>();
 
-//CONFIGURAMOS LA AUTENTICACION CON JWT
-builder.Services.AddAuthentication(x =>
-{
-    x.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+// Leer lista de orígenes desde appsettings.json
+var authority = builder.Configuration.GetSection("authority:issuer").Get<string>();
+//audience
+var audience = builder.Configuration.GetSection("authority:audience").Get<string>();
 
-}).AddJwtBearer(x =>
+//CONFIGURAMOS LA AUTENTICACION CON JWT
+//CONFIGURAMOS LA AUTENTICACION CON JWT aplicando JWKS(llaves publicas) por defecto
+builder.Services.AddAuthentication(options =>
 {
-    x.RequireHttpsMetadata = false;
-    x.SaveToken = true;
-    x.TokenValidationParameters = new TokenValidationParameters
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+
+}).AddJwtBearer(options =>
+{
+    options.Authority = authority; // tu servidor de identidad
+    options.Audience = audience;
+    options.RequireHttpsMetadata = false;
+    //options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
     {
-        RequireExpirationTime = true,
+        ValidateIssuer = true,
+        ValidIssuer = authority,
+        ValidateAudience = true,
+        ValidAudience = audience,
+        ValidateLifetime = true,
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
-        ValidateAudience = false,
-        ValidateIssuer = false,
+        RequireExpirationTime = true,
+
         ClockSkew = TimeSpan.Zero
 
     };
 });
+
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 //FIN DE CONFIGURACION JWT

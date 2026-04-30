@@ -1,4 +1,5 @@
 ﻿using eFirmaApi.Common;
+using System.ComponentModel.DataAnnotations;
 
 namespace eFirmaApi.Model
 {
@@ -99,5 +100,14 @@ namespace eFirmaApi.Model
     {
         public string vigencia { get; set; }
     }
-    
+    public class DatosFirmaResponse
+    {
+        
+        public string? Nombre { get; set; }
+        public string? pfxFileName { get; set; }
+        
+        public DateTime? pfxVigencia { get; set; }
+        public DateTime? FechaAlta { get; set; }
+    }
+
 }
