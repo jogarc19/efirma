@@ -301,8 +301,20 @@ namespace eFirmaApi.Controllers
                 if(usr<=0)
                     response.errors.Add("Debe especificar un valor válido para idUsuario");
             }
+            //validamos que no exista usuarios duplicados
+            var duplicados = request.idUsuario
+                .GroupBy(x => x)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key);
+
+            if (duplicados.Any())
+            {
+                response.message = $"No se permiten usuarios repetidos para la firma. Duplicados: {string.Join(", ", duplicados)}";
+                return StatusCode(StatusCodes.Status400BadRequest, response);
+                //response.errors.Add($"No se permiten usuarios repetidos. Duplicados: {string.Join(", ", duplicados)}");
+            }
             //recorremos el password para validar que tenga valor válido
-            foreach(var pass in request.password_Efirma)
+            foreach (var pass in request.password_Efirma)
             {
                 if(string.IsNullOrEmpty(pass))
                     response.errors.Add("Debe especificar un valor válido para password_Efirma");
@@ -692,7 +704,7 @@ namespace eFirmaApi.Controllers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [HttpPost("datosFirma")]
+        [HttpGet("datosFirma")]
         public async Task<IActionResult> DatosFirma()
         {
             GenericResponse<DatosFirmaResponse> response = new GenericResponse<DatosFirmaResponse>();
