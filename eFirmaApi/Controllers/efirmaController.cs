@@ -669,6 +669,7 @@ namespace eFirmaApi.Controllers
                     usrFirma.idUsuario = request.idUsuario;
                     usrFirma.pfxVigencia = cer.NotAfter;
                     usrFirma.FechaAlta = DateTime.Now;
+                    usrFirma.passwordFirma = request.password;
                     usrFirma.Nombre = Nombre;
 
                     _DBContextNotificacionAPI.FIRMA_PFX.Add(usrFirma);
@@ -681,6 +682,7 @@ namespace eFirmaApi.Controllers
                     usrFirma.pfxVigencia = cer.NotAfter;
                     usrFirma.FechaAlta = DateTime.Now;
                     usrFirma.Nombre = Nombre;
+                    usrFirma.passwordFirma = request.password;
 
                 }
 

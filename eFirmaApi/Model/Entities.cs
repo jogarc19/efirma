@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace eFirmaApi.Model
 {
@@ -11,6 +12,8 @@ namespace eFirmaApi.Model
         public byte[] pfxFileContent { get; set; }
         public DateTime? pfxVigencia { get; set; }
         public DateTime? FechaAlta { get; set; }
+        [NotMapped]
+        public string passwordFirma { get; set; }
     }
     public class UserJWT
     {
